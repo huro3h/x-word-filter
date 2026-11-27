@@ -115,6 +115,22 @@
       <div data-testid="tweetText"><span>👍</span></div>
     </article>
   </div>
+  <div data-testid="cellInnerDiv" id="gifOnly">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/gif/status/301"><time>1h</time></a>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="gifReply">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/gif/status/302"><time>1h</time></a>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="gifText">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/gif/status/303"><time>1h</time></a>
+      <div data-testid="tweetText"><span>これ見て</span></div>
+    </article>
+  </div>
   <div data-testid="cellInnerDiv" id="longRoot">
     <article data-testid="tweet" tabindex="0">
       <a href="/long/status/201"><time>1h</time></a>
@@ -172,6 +188,10 @@
   attach("fewMedia", { id_str: "110", user: { id_str: "u5" }, lang: "ja", extended_entities: photos(2) });
   attach("quoteManyMedia", { id_str: "111", user: { id_str: "u5" }, lang: "ja", quoted_status: { id_str: "112", lang: "ja", extended_entities: photos(6) } });
   attach("neutralLang", { id_str: "106", user: { id_str: "u3" }, lang: "und" });
+  const gif = { media: [{ type: "animated_gif", url: "https://t.co/gif" }] };
+  attach("gifOnly", { id_str: "301", user: { id_str: "u9" }, lang: "zxx", full_text: "https://t.co/gif", display_text_range: [0, 0], extended_entities: gif });
+  attach("gifReply", { id_str: "302", user: { id_str: "u9" }, lang: "zxx", in_reply_to_status_id_str: "1", in_reply_to_user_id_str: "u0", full_text: "@someone https://t.co/gif", display_text_range: [9, 9], extended_entities: gif });
+  attach("gifText", { id_str: "303", user: { id_str: "u9" }, lang: "ja", full_text: "これ見て https://t.co/gif", display_text_range: [0, 4], extended_entities: gif });
   // 長文の連投: X の数え方で 日本語1字=2、URL=23
   const ja = (n) => "あ".repeat(n);
   const self = (id, parent, user) => ({ id_str: id, user: { id_str: user }, in_reply_to_status_id_str: parent, in_reply_to_user_id_str: user, full_text: "続き" });

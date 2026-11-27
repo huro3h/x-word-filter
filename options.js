@@ -15,6 +15,7 @@
     mediaLimit: 5,
     hideLongThread: false,
     longThreadMin: 130,
+    hideGifOnly: false,
   };
   const MODES = ["prefix", "contains", "suffix", "regex"];
   const canPickFolder = typeof window.showDirectoryPicker === "function";

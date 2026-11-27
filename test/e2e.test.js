@@ -56,6 +56,9 @@ const settle = (page) => page.waitForTimeout(300);
       foreign: "shown",
       foreignQuote: "shown",
       neutralLang: "shown",
+      gifOnly: "shown",
+      gifReply: "shown",
+      gifText: "shown",
       manyMedia: "shown",
       fewMedia: "shown",
       quoteManyMedia: "shown",
@@ -80,6 +83,27 @@ const settle = (page) => page.waitForTimeout(300);
     st = await state(page);
     assert.deepEqual([st.longRoot, st.urlRoot], ["shown", "shown"]);
     await set({ hideLongThread: false, longThreadMin: 130 });
+    await settle(page);
+
+    await set({ hideGifOnly: true });
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.gifOnly, st.gifReply, st.gifText, st.plain], ["hidden", "hidden", "shown", "shown"]);
+    await page.evaluate(() => history.pushState(null, "", "/someone/status/9"));
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "false");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "true");
+    });
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.gifOnly, st.gifReply], ["hidden", "hidden"]);
+    await page.evaluate(() => history.pushState(null, "", "/home"));
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "true");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "false");
+    });
+    await settle(page);
+    await set({ hideGifOnly: false });
     await settle(page);
 
     await set({ hideManyMedia: true, mediaLimit: 5 });
@@ -112,6 +136,39 @@ const settle = (page) => page.waitForTimeout(300);
     });
     await settle(page);
     assert.equal((await state(page)).foreign, "shown");
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "true");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "false");
+    });
+    await settle(page);
+    assert.equal((await state(page)).foreign, "hidden");
+
+    const go = (url) => page.evaluate((url) => history.pushState(null, "", url), url);
+    const nudge = () => page.evaluate(() => document.body.append(document.createElement("i")));
+    await go("/someone/status/6");
+    await nudge();
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.foreign, st.foreignQuote, st.neutralLang, st.focal], ["hidden", "hidden", "shown", "shown"]);
+    await page.evaluate(() => document.getElementById("focal").before(document.getElementById("foreign")));
+    await settle(page);
+    assert.equal((await state(page)).foreign, "shown");
+    await page.evaluate(() => document.getElementById("focal").after(document.getElementById("foreign")));
+    await go("/someone/status/7");
+    await nudge();
+    await settle(page);
+    assert.equal((await state(page)).foreign, "hidden");
+    await go("/home");
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "false");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "true");
+    });
+    await settle(page);
+    await go("/someone/status/8");
+    await nudge();
+    await settle(page);
+    assert.equal((await state(page)).foreign, "shown");
+    await go("/home");
     await page.evaluate(() => {
       document.getElementById("tabForYou").setAttribute("aria-selected", "true");
       document.getElementById("tabFollowing").setAttribute("aria-selected", "false");

@@ -14,11 +14,15 @@ const DEFAULTS = {
   mediaLimit: 5,
   hideLongThread: false,
   longThreadMin: 130,
+  hideGifOnly: false,
 };
 
 let settings = { ...DEFAULTS };
 const revealed = new Set();
 let marked = new Map();
+const forYouStatuses = new Set();
+let lastPath = null;
+let lastFromForYou = false;
 
 function textOf(el) {
   let s = "";
@@ -52,6 +56,25 @@ function isForYou() {
   return first?.getAttribute("aria-selected") === "true";
 }
 
+const statusIdOfPath = (path) => path.match(/\/status\/(\d+)/)?.[1] || null;
+
+function fromForYou() {
+  const path = location.pathname;
+  const id = statusIdOfPath(path);
+  if (path !== lastPath) {
+    if (id && lastFromForYou) forYouStatuses.add(id);
+    lastPath = path;
+  }
+  lastFromForYou = isForYou() || Boolean(id && forYouStatuses.has(id));
+  return lastFromForYou;
+}
+
+function langTarget(article, onForYou, onReplies) {
+  if (onForYou) return true;
+  if (!onReplies) return false;
+  return Boolean(onReplies.compareDocumentPosition(article) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
 function judge(article, forYou) {
   if (article.getAttribute("tabindex") === "-1") return null;
   if (forYou) {
@@ -67,6 +90,7 @@ function judge(article, forYou) {
     const quoteMedia = settings.includeQuote ? Number(article.getAttribute("data-xwf-quote-media")) || 0 : 0;
     if (quoteMedia >= limit) return { media: quoteMedia, quote: true };
   }
+  if (settings.hideGifOnly && article.getAttribute("data-xwf-gif-only") === "1") return { gifOnly: true };
   const thread = article.getAttribute("data-xwf-thread") === "1";
   if (settings.hideLongThread && thread) {
     const min = Math.max(1, Number(settings.longThreadMin) || DEFAULTS.longThreadMin);
@@ -86,7 +110,12 @@ function scan() {
   scheduled = false;
   const next = new Map();
   const hiddenIds = new Map();
-  const forYou = settings.hideForeignOnForYou && isForYou();
+  const inForYou = fromForYou();
+  const onForYou = settings.hideForeignOnForYou && inForYou && location.pathname === "/home";
+  const onReplies =
+    settings.hideForeignOnForYou && inForYou && !onForYou
+      ? document.querySelector(`${ARTICLE}[tabindex="-1"]`)
+      : null;
   if (settings.active) {
     for (const article of document.querySelectorAll(ARTICLE)) {
       const cell = article.closest(CELL);
@@ -98,7 +127,7 @@ function scan() {
       if (parent && hiddenIds.has(parent) && article.getAttribute("tabindex") !== "-1") {
         info = { reason: hiddenIds.get(parent), id, continuation: true };
       } else {
-        const reason = judge(article, forYou);
+        const reason = judge(article, langTarget(article, onForYou, onReplies));
         if (reason) info = { reason, id, continuation: false };
       }
       if (!info) continue;
@@ -114,8 +143,10 @@ function scan() {
 }
 
 function labelOf({ reason, continuation }) {
-  const { rule, lang, media, longThread, quote } = reason;
-  const what = longThread
+  const { rule, lang, media, longThread, gifOnly, quote } = reason;
+  const what = gifOnly
+    ? "GIFだけの投稿"
+    : longThread
     ? `長文の連投（全角${Math.floor(longThread / 2)}字相当）`
     : lang
     ? `${quote ? "引用元が" : ""}日本語以外（${lang}）`
@@ -173,7 +204,7 @@ new MutationObserver(schedule).observe(document.documentElement, {
   subtree: true,
   characterData: true,
   attributes: true,
-  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "aria-selected"],
+  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "data-xwf-gif-only", "aria-selected"],
 });
 
 chrome.storage.sync.get(DEFAULTS).then((s) => {
