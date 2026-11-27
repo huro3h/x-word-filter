@@ -31,6 +31,20 @@
       <span class="slider"></span>
     </span>
   </label>
+  <label class="opt">
+    <span class="label">おすすめ欄で日本語以外の投稿を隠す（翻訳表示も含む）</span>
+    <span class="switch small">
+      <input id="hide-foreign" type="checkbox">
+      <span class="slider"></span>
+    </span>
+  </label>
+  <div class="opt">
+    <span class="label">画像などを <input id="media-limit" class="count" type="number" min="1" max="20" step="1" aria-label="枚数"> 枚以上添付した投稿を隠す</span>
+    <label class="switch small">
+      <input id="hide-many-media" type="checkbox" aria-label="添付の多い投稿を隠す">
+      <span class="slider"></span>
+    </label>
+  </div>
   <form id="add">
     <input id="pattern" type="text" placeholder="キーワード" autocomplete="off" autofocus>
     <select id="mode" aria-label="一致方法">

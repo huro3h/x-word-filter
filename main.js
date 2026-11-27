@@ -12,6 +12,9 @@
     return null;
   }
 
+  const mediaCount = (tweet) => (tweet?.extended_entities?.media || tweet?.entities?.media || []).length;
+  const num = (n) => (n > 0 ? String(n) : null);
+
   function setAttr(el, name, value) {
     if (value === null) {
       if (el.hasAttribute(name)) el.removeAttribute(name);
@@ -29,15 +32,31 @@
         setAttr(article, "data-xwf-tid", null);
         setAttr(article, "data-xwf-thread", null);
         setAttr(article, "data-xwf-self-parent", null);
+        setAttr(article, "data-xwf-lang", null);
+        setAttr(article, "data-xwf-quote-lang", null);
+        setAttr(article, "data-xwf-media", null);
+        setAttr(article, "data-xwf-quote-media", null);
         continue;
       }
       const user = tweet.user?.id_str || tweet.user_id_str || null;
       const parent = tweet.in_reply_to_status_id_str || null;
       const selfParent = parent && user && tweet.in_reply_to_user_id_str === user ? parent : null;
       if (selfParent) selfReplied.add(selfParent);
-      found.push([article, tweet.id_str, selfParent]);
+      found.push([
+        article,
+        tweet.id_str,
+        selfParent,
+        tweet.lang || null,
+        tweet.quoted_status?.lang || null,
+        num(mediaCount(tweet)),
+        num(mediaCount(tweet.quoted_status)),
+      ]);
     }
-    for (const [article, id, selfParent] of found) {
+    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia] of found) {
+      setAttr(article, "data-xwf-media", media);
+      setAttr(article, "data-xwf-quote-media", quoteMedia);
+      setAttr(article, "data-xwf-lang", lang);
+      setAttr(article, "data-xwf-quote-lang", quoteLang);
       setAttr(article, "data-xwf-tid", id);
       setAttr(article, "data-xwf-thread", selfReplied.has(id) && !selfParent ? "1" : null);
       setAttr(article, "data-xwf-self-parent", selfParent);

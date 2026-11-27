@@ -28,6 +28,16 @@ function bindToggle(id, key, fallback, onChange) {
 bindToggle("active", "active", true, (on) => document.body.classList.toggle("inactive", !on));
 bindToggle("show-marker", "showMarker", false);
 bindToggle("include-quote", "includeQuote", true);
+bindToggle("hide-foreign", "hideForeignOnForYou", false);
+bindToggle("hide-many-media", "hideManyMedia", false);
+
+const mediaLimitInput = document.getElementById("media-limit");
+chrome.storage.sync.get({ mediaLimit: 5 }).then((o) => (mediaLimitInput.value = o.mediaLimit));
+mediaLimitInput.addEventListener("change", () => {
+  const n = Math.min(20, Math.max(1, Math.round(Number(mediaLimitInput.value)) || 5));
+  mediaLimitInput.value = n;
+  chrome.storage.sync.set({ mediaLimit: n });
+});
 
 chrome.storage.local.get({ lastMode: "contains" }).then((o) => (modeSelect.value = o.lastMode));
 modeSelect.addEventListener("change", () => chrome.storage.local.set({ lastMode: modeSelect.value }));

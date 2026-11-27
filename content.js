@@ -2,7 +2,19 @@ const ARTICLE = 'article[data-testid="tweet"]';
 const CELL = '[data-testid="cellInnerDiv"]';
 const TEXT = '[data-testid="tweetText"]';
 
-let settings = { active: true, rules: [], showMarker: false, includeQuote: true };
+const NEUTRAL_LANGS = new Set(["ja", "und", "zxx", "art", "qme", "qam", "qct", "qht", "qst"]);
+
+const DEFAULTS = {
+  active: true,
+  rules: [],
+  showMarker: false,
+  includeQuote: true,
+  hideForeignOnForYou: false,
+  hideManyMedia: false,
+  mediaLimit: 5,
+};
+
+let settings = { ...DEFAULTS };
 const revealed = new Set();
 let marked = new Map();
 
@@ -32,13 +44,32 @@ const isQuoted = (textEl, article) => {
   return Boolean(card && article.contains(card));
 };
 
-function judge(article) {
+function isForYou() {
+  if (location.pathname !== "/home") return false;
+  const first = document.querySelector('[data-testid="primaryColumn"] [role="tablist"] [role="tab"]');
+  return first?.getAttribute("aria-selected") === "true";
+}
+
+function judge(article, forYou) {
   if (article.getAttribute("tabindex") === "-1") return null;
+  if (forYou) {
+    const lang = article.getAttribute("data-xwf-lang");
+    if (lang && !NEUTRAL_LANGS.has(lang)) return { lang };
+    const quoteLang = settings.includeQuote && article.getAttribute("data-xwf-quote-lang");
+    if (quoteLang && !NEUTRAL_LANGS.has(quoteLang)) return { lang: quoteLang, quote: true };
+  }
+  if (settings.hideManyMedia) {
+    const limit = Math.max(1, Number(settings.mediaLimit) || DEFAULTS.mediaLimit);
+    const media = Number(article.getAttribute("data-xwf-media")) || 0;
+    if (media >= limit) return { media };
+    const quoteMedia = settings.includeQuote ? Number(article.getAttribute("data-xwf-quote-media")) || 0 : 0;
+    if (quoteMedia >= limit) return { media: quoteMedia, quote: true };
+  }
   const context = { thread: article.getAttribute("data-xwf-thread") === "1" };
   for (const el of article.querySelectorAll(TEXT)) {
     if (!settings.includeQuote && isQuoted(el, article)) continue;
     const rule = xwfMatch(textOf(el), settings.rules, context);
-    if (rule) return rule;
+    if (rule) return { rule };
   }
   return null;
 }
@@ -47,6 +78,7 @@ function scan() {
   scheduled = false;
   const next = new Map();
   const hiddenIds = new Map();
+  const forYou = settings.hideForeignOnForYou && isForYou();
   if (settings.active) {
     for (const article of document.querySelectorAll(ARTICLE)) {
       const cell = article.closest(CELL);
@@ -56,13 +88,13 @@ function scan() {
       const parent = article.getAttribute("data-xwf-self-parent");
       let info = null;
       if (parent && hiddenIds.has(parent) && article.getAttribute("tabindex") !== "-1") {
-        info = { rule: hiddenIds.get(parent), id, continuation: true };
+        info = { reason: hiddenIds.get(parent), id, continuation: true };
       } else {
-        const rule = judge(article);
-        if (rule) info = { rule, id, continuation: false };
+        const reason = judge(article, forYou);
+        if (reason) info = { reason, id, continuation: false };
       }
       if (!info) continue;
-      if (id) hiddenIds.set(id, info.rule);
+      if (id) hiddenIds.set(id, info.reason);
       next.set(cell, info);
     }
   }
@@ -73,8 +105,13 @@ function scan() {
   marked = next;
 }
 
-function labelOf({ rule, continuation }) {
-  const what = `「${rule.pattern}」（${XWF_MODES[rule.mode]}${rule.threadOnly ? "・連投の起点" : ""}）`;
+function labelOf({ reason, continuation }) {
+  const { rule, lang, media, quote } = reason;
+  const what = lang
+    ? `${quote ? "引用元が" : ""}日本語以外（${lang}）`
+    : media
+    ? `${quote ? "引用元の" : ""}添付${media}枚`
+    : `「${rule.pattern}」（${XWF_MODES[rule.mode]}${rule.threadOnly ? "・連投の起点" : ""}）`;
   return continuation
     ? `連投の続き（起点を${what}で非表示） — クリックで表示`
     : `${what}で非表示 — クリックで表示`;
@@ -126,10 +163,8 @@ new MutationObserver(schedule).observe(document.documentElement, {
   subtree: true,
   characterData: true,
   attributes: true,
-  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent"],
+  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "aria-selected"],
 });
-
-const DEFAULTS = { active: true, rules: [], showMarker: false, includeQuote: true };
 
 chrome.storage.sync.get(DEFAULTS).then((s) => {
   settings = s;

@@ -2,6 +2,11 @@
 <html lang="ja">
 <head><meta charset="utf-8"><title>fixture</title></head>
 <body>
+<div data-testid="primaryColumn">
+<div role="tablist">
+  <div role="tab" id="tabForYou" aria-selected="true">おすすめ</div>
+  <div role="tab" id="tabFollowing" aria-selected="false">フォロー中</div>
+</div>
 <div id="timeline">
   <div data-testid="cellInnerDiv" id="prefix">
     <article data-testid="tweet" tabindex="0">
@@ -72,13 +77,59 @@
       <div data-testid="tweetText"><span>詳しくはコメント欄へ</span></div>
     </article>
   </div>
+  <div data-testid="cellInnerDiv" id="foreign">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/105"><time>1h</time></a>
+      <div data-testid="tweetText" lang="ja"><span>翻訳された本文</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="foreignQuote">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/107"><time>1h</time></a>
+      <div data-testid="tweetText"><span>これは面白い</span></div>
+      <div role="link"><div data-testid="tweetText" lang="ja"><span>翻訳された引用元</span></div></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="manyMedia">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/109"><time>1h</time></a>
+      <div data-testid="tweetText"><span>写真まとめ</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="fewMedia">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/110"><time>1h</time></a>
+      <div data-testid="tweetText"><span>写真2枚</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="quoteManyMedia">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/111"><time>1h</time></a>
+      <div data-testid="tweetText"><span>これすごい</span></div>
+      <div role="link"><div data-testid="tweetText"><span>引用元</span></div></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="neutralLang">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/106"><time>1h</time></a>
+      <div data-testid="tweetText"><span>👍</span></div>
+    </article>
+  </div>
+</div>
 </div>
 <script>
   const fiber = (tweet) => ({ memoizedProps: {}, return: { memoizedProps: { tweet }, return: null } });
   const attach = (id, tweet) => { document.querySelector(`#${id} article`)["__reactFiber$fixture"] = fiber(tweet); };
   attach("threadRoot", { id_str: "101", user: { id_str: "u1" } });
   attach("threadCont", { id_str: "102", user: { id_str: "u1" }, in_reply_to_status_id_str: "101", in_reply_to_user_id_str: "u1" });
-  attach("standaloneArrow", { id_str: "103", user: { id_str: "u2" } });
+  attach("standaloneArrow", { id_str: "103", user: { id_str: "u2" }, lang: "ja" });
+  attach("foreign", { id_str: "105", user: { id_str: "u3" }, lang: "en" });
+  attach("foreignQuote", { id_str: "107", user: { id_str: "u4" }, lang: "ja", quoted_status: { id_str: "108", lang: "en" } });
+  const photos = (n) => ({ media: Array.from({ length: n }, () => ({ type: "photo" })) });
+  attach("manyMedia", { id_str: "109", user: { id_str: "u5" }, lang: "ja", extended_entities: photos(20) });
+  attach("fewMedia", { id_str: "110", user: { id_str: "u5" }, lang: "ja", extended_entities: photos(2) });
+  attach("quoteManyMedia", { id_str: "111", user: { id_str: "u5" }, lang: "ja", quoted_status: { id_str: "112", lang: "ja", extended_entities: photos(6) } });
+  attach("neutralLang", { id_str: "106", user: { id_str: "u3" }, lang: "und" });
 </script>
 </body>
 </html>

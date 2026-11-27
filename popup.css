@@ -355,3 +355,25 @@ li.invalid .pattern {
   color: var(--danger);
   text-decoration: wavy underline;
 }
+
+input.count {
+  width: 44px;
+  height: 22px;
+  margin: 0 2px;
+  padding: 0 4px;
+  font: inherit;
+  text-align: right;
+  color: var(--fg);
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+input.count:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+div.opt {
+  cursor: default;
+}

@@ -52,7 +52,50 @@ const settle = (page) => page.waitForTimeout(300);
       threadCont: "hidden",
       standaloneArrow: "shown",
       regex: "hidden",
+      foreign: "shown",
+      foreignQuote: "shown",
+      neutralLang: "shown",
+      manyMedia: "shown",
+      fewMedia: "shown",
+      quoteManyMedia: "shown",
     });
+
+    await set({ hideManyMedia: true, mediaLimit: 5 });
+    await settle(page);
+    let st = await state(page);
+    assert.deepEqual([st.manyMedia, st.fewMedia, st.quoteManyMedia], ["hidden", "shown", "hidden"]);
+    await set({ mediaLimit: 10 });
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.manyMedia, st.quoteManyMedia], ["hidden", "shown"]);
+    await set({ mediaLimit: 2 });
+    await settle(page);
+    assert.equal((await state(page)).fewMedia, "hidden");
+    await set({ hideManyMedia: false });
+    await settle(page);
+
+    await set({ hideForeignOnForYou: true });
+    await settle(page);
+    assert.equal((await state(page)).foreign, "hidden");
+    assert.equal((await state(page)).foreignQuote, "hidden");
+    assert.equal((await state(page)).neutralLang, "shown");
+    await set({ includeQuote: false });
+    await settle(page);
+    assert.equal((await state(page)).foreignQuote, "shown");
+    await set({ includeQuote: true });
+    await settle(page);
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "false");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "true");
+    });
+    await settle(page);
+    assert.equal((await state(page)).foreign, "shown");
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "true");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "false");
+    });
+    await settle(page);
+    assert.equal((await state(page)).foreign, "hidden");
 
     await set({ includeQuote: false });
     await settle(page);
