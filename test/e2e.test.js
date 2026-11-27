@@ -59,6 +59,8 @@ const settle = (page) => page.waitForTimeout(300);
       gifOnly: "shown",
       gifReply: "shown",
       gifText: "shown",
+      blue: "shown",
+      gold: "shown",
       manyMedia: "shown",
       fewMedia: "shown",
       quoteManyMedia: "shown",
@@ -84,6 +86,33 @@ const settle = (page) => page.waitForTimeout(300);
     assert.deepEqual([st.longRoot, st.urlRoot], ["shown", "shown"]);
     await set({ hideLongThread: false, longThreadMin: 130 });
     await settle(page);
+
+    await set({ hideBlueOnForYou: true });
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.blue, st.gold, st.plain, st.foreign], ["hidden", "shown", "shown", "shown"]);
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "false");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "true");
+    });
+    await settle(page);
+    assert.equal((await state(page)).blue, "shown");
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "true");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "false");
+    });
+    await settle(page);
+    await page.evaluate(() => history.pushState(null, "", "/someone/status/10"));
+    await page.evaluate(() => document.body.append(document.createElement("i")));
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.blue, st.foreign], ["hidden", "shown"]);
+    await page.evaluate(() => history.pushState(null, "", "/home"));
+    await page.evaluate(() => document.body.append(document.createElement("i")));
+    await settle(page);
+    await set({ hideBlueOnForYou: false });
+    await settle(page);
+    assert.equal((await state(page)).blue, "shown");
 
     await set({ hideGifOnly: true });
     await settle(page);

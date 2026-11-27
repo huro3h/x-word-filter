@@ -69,6 +69,7 @@
         setAttr(article, "data-xwf-quote-media", null);
         setAttr(article, "data-xwf-len", null);
         setAttr(article, "data-xwf-gif-only", null);
+        setAttr(article, "data-xwf-blue", null);
         continue;
       }
       const user = tweet.user?.id_str || tweet.user_id_str || null;
@@ -85,9 +86,11 @@
         num(mediaCount(tweet.quoted_status)),
         num(weightedLength(tweet)),
         gifOnly(tweet) ? "1" : null,
+        tweet.user?.is_blue_verified && !tweet.user.verified_type ? "1" : null,
       ]);
     }
-    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len, gif] of found) {
+    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len, gif, blue] of found) {
+      setAttr(article, "data-xwf-blue", blue);
       setAttr(article, "data-xwf-len", len);
       setAttr(article, "data-xwf-gif-only", gif);
       setAttr(article, "data-xwf-media", media);

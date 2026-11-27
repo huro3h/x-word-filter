@@ -131,6 +131,18 @@
       <div data-testid="tweetText"><span>これ見て</span></div>
     </article>
   </div>
+  <div data-testid="cellInnerDiv" id="blue">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/badge/status/401"><time>1h</time></a>
+      <div data-testid="tweetText"><span>バッジ付きのポスト</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="gold">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/badge/status/402"><time>1h</time></a>
+      <div data-testid="tweetText"><span>バッジ付きのポスト</span></div>
+    </article>
+  </div>
   <div data-testid="cellInnerDiv" id="longRoot">
     <article data-testid="tweet" tabindex="0">
       <a href="/long/status/201"><time>1h</time></a>
@@ -188,6 +200,8 @@
   attach("fewMedia", { id_str: "110", user: { id_str: "u5" }, lang: "ja", extended_entities: photos(2) });
   attach("quoteManyMedia", { id_str: "111", user: { id_str: "u5" }, lang: "ja", quoted_status: { id_str: "112", lang: "ja", extended_entities: photos(6) } });
   attach("neutralLang", { id_str: "106", user: { id_str: "u3" }, lang: "und" });
+  attach("blue", { id_str: "401", user: { id_str: "u10", is_blue_verified: true }, lang: "ja" });
+  attach("gold", { id_str: "402", user: { id_str: "u11", is_blue_verified: true, verified_type: "Business" }, lang: "ja" });
   const gif = { media: [{ type: "animated_gif", url: "https://t.co/gif" }] };
   attach("gifOnly", { id_str: "301", user: { id_str: "u9" }, lang: "zxx", full_text: "https://t.co/gif", display_text_range: [0, 0], extended_entities: gif });
   attach("gifReply", { id_str: "302", user: { id_str: "u9" }, lang: "zxx", in_reply_to_status_id_str: "1", in_reply_to_user_id_str: "u0", full_text: "@someone https://t.co/gif", display_text_range: [9, 9], extended_entities: gif });
