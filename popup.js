@@ -155,3 +155,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
 render();
 
 document.getElementById("version").textContent = "v" + chrome.runtime.getManifest().version;
+
+document.getElementById("options").addEventListener("click", () => chrome.runtime.openOptionsPage());

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>X Word Filter の設定</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <h1>X Word Filter <span class="version" id="version"></span></h1>
+      <div class="io">
+        <button type="button" id="export" class="button">エクスポート</button>
+        <button type="button" id="import" class="button">インポート</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+    <div class="export-target">
+      <label for="export-name">エクスポート先:</label>
+      <span id="export-dir">（フォルダは初回に選びます）</span><span class="export-sep">/</span>
+      <input type="text" id="export-name" class="export-name" spellcheck="false" autocomplete="off">
+      <button type="button" id="change-export-dir" class="link">フォルダを変更</button>
+    </div>
+    <p id="message" class="message" role="status"></p>
+    <p class="hint">キーワードとポップアップのオプションすべてをまとめて JSON ファイルに書き出します。次からは同じフォルダの同じファイルに上書きします。インポートすると、今の設定はファイルの内容に置き換わります。</p>
+  </main>
+  <script src="matcher.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

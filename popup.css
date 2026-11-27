@@ -27,7 +27,7 @@
 }
 
 body {
-  width: 306px;
+  width: 340px;
   margin: 0;
   padding: 14px 16px 12px;
   font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
@@ -38,7 +38,7 @@ body {
 
 header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
@@ -376,4 +376,34 @@ input.count:focus-visible {
 
 div.opt {
   cursor: default;
+}
+
+
+.gear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px -4px 0;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.gear-btn:hover {
+  color: var(--fg);
+  border-color: var(--border);
+}
+
+.gear-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.gear-btn svg {
+  display: block;
 }

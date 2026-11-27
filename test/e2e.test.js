@@ -144,6 +144,62 @@ const settle = (page) => page.waitForTimeout(300);
     await settle(page);
     assert.ok(Object.values(await state(page)).every((s) => s === "shown"));
 
+    const tab = await b.openPage("about:blank");
+    await tab.addInitScript(() => {
+      window.showDirectoryPicker = () => navigator.storage.getDirectory();
+    });
+    await tab.goto(`chrome-extension://${await findExtId(b)}/options.html`);
+    await tab.waitForFunction(() => document.getElementById("export-name").value !== "");
+    await tab.fill("#export-name", "my-backup");
+    await tab.click("#export");
+    await tab.waitForFunction(() => /にエクスポートしました/.test(document.getElementById("message").textContent));
+    assert.match(await tab.textContent("#export-dir"), /^(?!（)/);
+    const exported = await tab.evaluate(async () => {
+      const dir = await navigator.storage.getDirectory();
+      return JSON.parse(await (await (await dir.getFileHandle("my-backup.json")).getFile()).text());
+    });
+    assert.equal(exported.app, "x-word-filter");
+    const current = await tab.evaluate(() => chrome.storage.sync.get(null));
+    assert.equal(exported.settings.rules.length, 5);
+    assert.equal(exported.settings.active, false);
+    for (const key of Object.keys(current)) assert.deepEqual(exported.settings[key], current[key], key);
+    assert.equal(await tab.inputValue("#export-name"), "my-backup.json");
+
+    const backup = {
+      app: "x-word-filter",
+      version: "1.2.0",
+      settings: {
+        rules: [
+          { id: "a", pattern: "架空の語", mode: "contains", enabled: true },
+          { id: "b", pattern: "かくうのご", mode: "bogus", enabled: true },
+          { id: "c", pattern: "架空の語", mode: "contains", enabled: false },
+        ],
+        active: true,
+        mediaLimit: 99,
+        showMarker: "yes",
+      },
+    };
+    await tab.setInputFiles("#import-file", {
+      name: "in.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(backup)),
+    });
+    await tab.waitForFunction(() => /インポートしました/.test(document.getElementById("message").textContent));
+    const imported = await tab.evaluate(() => chrome.storage.sync.get(null));
+    assert.deepEqual(imported.rules, [{ id: "a", pattern: "架空の語", mode: "contains", threadOnly: false, enabled: true }]);
+    assert.equal(imported.active, true);
+    assert.equal(imported.mediaLimit, 20);
+    assert.ok(!("showMarker" in imported) && !("longThreadMin" in imported));
+    assert.equal(await tab.inputValue("#export-name"), "my-backup.json");
+
+    await tab.setInputFiles("#import-file", {
+      name: "other.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ app: "other", settings: {} })),
+    });
+    await tab.waitForFunction(() => document.getElementById("message").classList.contains("error"));
+    assert.equal((await tab.evaluate(() => chrome.storage.sync.get("rules"))).rules.length, 1);
+
     console.log("e2e: ok");
   } finally {
     await b.close();
