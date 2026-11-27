@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>X Word Filter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>x-word-filter</h1>
+    <span class="version" id="version"></span>
+  </header>
+  <label class="opt">
+    <span class="label master">フィルターを有効にする</span>
+    <span class="switch">
+      <input id="active" type="checkbox">
+      <span class="slider"></span>
+    </span>
+  </label>
+  <label class="opt">
+    <span class="label">隠した位置に目印を出す（クリックで表示）</span>
+    <span class="switch small">
+      <input id="show-marker" type="checkbox">
+      <span class="slider"></span>
+    </span>
+  </label>
+  <label class="opt">
+    <span class="label">引用元の本文も判定する</span>
+    <span class="switch small">
+      <input id="include-quote" type="checkbox">
+      <span class="slider"></span>
+    </span>
+  </label>
+  <form id="add">
+    <input id="pattern" type="text" placeholder="キーワード" autocomplete="off" autofocus>
+    <select id="mode" aria-label="一致方法">
+      <option value="contains">部分一致</option>
+      <option value="prefix">前方一致</option>
+      <option value="suffix">後方一致</option>
+      <option value="regex">正規表現</option>
+    </select>
+    <button type="submit" class="icon-btn add" title="追加" aria-label="追加">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </form>
+  <label class="thread-only">
+    <input id="thread-only" type="checkbox">
+    <span>連投の起点だけを対象にする</span>
+  </label>
+  <p class="error" id="error" hidden></p>
+  <ul id="list"></ul>
+  <p class="hint">前方・後方一致はポスト本文全体の先頭・末尾で判定します。全角/半角と大文字/小文字は区別しません。「連投の起点」は、本人の続きのリプライが同じ画面に表示されているポストです。起点を隠すと、続きもまとめて隠します。</p>
+  <script src="matcher.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

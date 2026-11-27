@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>fixture</title></head>
+<body>
+<div id="timeline">
+  <div data-testid="cellInnerDiv" id="prefix">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/1"><time>1h</time></a>
+      <div data-testid="tweetText"><span>【PR】新商品のお知らせ</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="prefixMiddle">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/2"><time>1h</time></a>
+      <div data-testid="tweetText"><span>新商品のお知らせ【PR】です</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="suffix">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/3"><time>1h</time></a>
+      <div data-testid="tweetText"><span>今日のおすすめ </span><a href="/hashtag/AD">#AD</a></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="contains">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/4"><time>1h</time></a>
+      <div data-testid="tweetText"><span>最終話のネタバレ<img alt="😱">ありです</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="quote">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/5"><time>1h</time></a>
+      <div data-testid="tweetText"><span>これ見て</span></div>
+      <div role="link">
+        <div data-testid="tweetText"><span>ネタバレ全開の感想</span></div>
+      </div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="focal">
+    <article data-testid="tweet" tabindex="-1">
+      <a href="/someone/status/6"><time>1h</time></a>
+      <div data-testid="tweetText"><span>【PR】開いているポスト</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="plain">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/7"><time>1h</time></a>
+      <div data-testid="tweetText"><span>ふつうのポスト</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="threadRoot">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/botlike/status/101"><time>1h</time></a>
+      <div data-testid="tweetText"><span>驚きの結果に…続きは↓</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="threadCont">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/botlike/status/102"><time>1h</time></a>
+      <div data-testid="tweetText"><span>ここからが本題です</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="standaloneArrow">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/other/status/103"><time>1h</time></a>
+      <div data-testid="tweetText"><span>今日の写真はこちら↓</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="regex">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/other/status/104"><time>1h</time></a>
+      <div data-testid="tweetText"><span>詳しくはコメント欄へ</span></div>
+    </article>
+  </div>
+</div>
+<script>
+  const fiber = (tweet) => ({ memoizedProps: {}, return: { memoizedProps: { tweet }, return: null } });
+  const attach = (id, tweet) => { document.querySelector(`#${id} article`)["__reactFiber$fixture"] = fiber(tweet); };
+  attach("threadRoot", { id_str: "101", user: { id_str: "u1" } });
+  attach("threadCont", { id_str: "102", user: { id_str: "u1" }, in_reply_to_status_id_str: "101", in_reply_to_user_id_str: "u1" });
+  attach("standaloneArrow", { id_str: "103", user: { id_str: "u2" } });
+</script>
+</body>
+</html>

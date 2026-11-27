@@ -1,0 +1,30 @@
+[data-xwf-hidden] {
+  display: none !important;
+}
+
+[data-xwf-collapsed] {
+  height: 32px !important;
+  overflow: hidden !important;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+[data-xwf-collapsed] > * {
+  display: none !important;
+}
+
+[data-xwf-collapsed]::before {
+  content: attr(data-xwf-label);
+  display: block;
+  padding: 0 16px;
+  line-height: 32px;
+  font-size: 12px;
+  color: rgb(113, 118, 123);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-xwf-collapsed]:hover::before {
+  text-decoration: underline;
+}
