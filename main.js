@@ -15,6 +15,27 @@
   const mediaCount = (tweet) => (tweet?.extended_entities?.media || tweet?.entities?.media || []).length;
   const num = (n) => (n > 0 ? String(n) : null);
 
+  // X の文字数の数え方: ラテン文字や一部の記号は 1、日本語・絵文字などは 2、URL は一律 23（上限 280）
+  const LIGHT = [[0x0000, 0x10ff], [0x2000, 0x200d], [0x2010, 0x201f], [0x2032, 0x2037]];
+  const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
+  const URL_MARK = "\u0000";
+  function weightedLength(tweet) {
+    // 長文投稿の full_text は途中で切られているので数えない
+    if (tweet.note_tweet || typeof tweet.full_text !== "string") return null;
+    const range = tweet.display_text_range || [0, Infinity];
+    let text = Array.from(tweet.full_text).slice(range[0], range[1]).join("");
+    for (const u of tweet.entities?.urls || []) if (u.url) text = text.split(u.url).join(URL_MARK);
+    let n = 0;
+    for (const { segment } of segmenter.segment(text.normalize("NFC"))) {
+      if (segment === URL_MARK) n += 23;
+      else {
+        const c = segment.codePointAt(0);
+        n += LIGHT.some(([lo, hi]) => c >= lo && c <= hi) ? 1 : 2;
+      }
+    }
+    return n;
+  }
+
   function setAttr(el, name, value) {
     if (value === null) {
       if (el.hasAttribute(name)) el.removeAttribute(name);
@@ -36,6 +57,7 @@
         setAttr(article, "data-xwf-quote-lang", null);
         setAttr(article, "data-xwf-media", null);
         setAttr(article, "data-xwf-quote-media", null);
+        setAttr(article, "data-xwf-len", null);
         continue;
       }
       const user = tweet.user?.id_str || tweet.user_id_str || null;
@@ -50,9 +72,11 @@
         tweet.quoted_status?.lang || null,
         num(mediaCount(tweet)),
         num(mediaCount(tweet.quoted_status)),
+        num(weightedLength(tweet)),
       ]);
     }
-    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia] of found) {
+    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len] of found) {
+      setAttr(article, "data-xwf-len", len);
       setAttr(article, "data-xwf-media", media);
       setAttr(article, "data-xwf-quote-media", quoteMedia);
       setAttr(article, "data-xwf-lang", lang);

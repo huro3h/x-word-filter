@@ -30,6 +30,7 @@ bindToggle("show-marker", "showMarker", false);
 bindToggle("include-quote", "includeQuote", true);
 bindToggle("hide-foreign", "hideForeignOnForYou", false);
 bindToggle("hide-many-media", "hideManyMedia", false);
+bindToggle("hide-long-thread", "hideLongThread", false);
 
 const mediaLimitInput = document.getElementById("media-limit");
 chrome.storage.sync.get({ mediaLimit: 5 }).then((o) => (mediaLimitInput.value = o.mediaLimit));
@@ -37,6 +38,14 @@ mediaLimitInput.addEventListener("change", () => {
   const n = Math.min(20, Math.max(1, Math.round(Number(mediaLimitInput.value)) || 5));
   mediaLimitInput.value = n;
   chrome.storage.sync.set({ mediaLimit: n });
+});
+
+const longThreadMinInput = document.getElementById("long-thread-min");
+chrome.storage.sync.get({ longThreadMin: 130 }).then((o) => (longThreadMinInput.value = o.longThreadMin));
+longThreadMinInput.addEventListener("change", () => {
+  const n = Math.min(140, Math.max(1, Math.round(Number(longThreadMinInput.value)) || 130));
+  longThreadMinInput.value = n;
+  chrome.storage.sync.set({ longThreadMin: n });
 });
 
 chrome.storage.local.get({ lastMode: "contains" }).then((o) => (modeSelect.value = o.lastMode));

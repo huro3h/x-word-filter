@@ -12,6 +12,8 @@ const DEFAULTS = {
   hideForeignOnForYou: false,
   hideManyMedia: false,
   mediaLimit: 5,
+  hideLongThread: false,
+  longThreadMin: 130,
 };
 
 let settings = { ...DEFAULTS };
@@ -65,7 +67,13 @@ function judge(article, forYou) {
     const quoteMedia = settings.includeQuote ? Number(article.getAttribute("data-xwf-quote-media")) || 0 : 0;
     if (quoteMedia >= limit) return { media: quoteMedia, quote: true };
   }
-  const context = { thread: article.getAttribute("data-xwf-thread") === "1" };
+  const thread = article.getAttribute("data-xwf-thread") === "1";
+  if (settings.hideLongThread && thread) {
+    const min = Math.max(1, Number(settings.longThreadMin) || DEFAULTS.longThreadMin);
+    const len = Number(article.getAttribute("data-xwf-len")) || 0;
+    if (len >= min * 2) return { longThread: len };
+  }
+  const context = { thread };
   for (const el of article.querySelectorAll(TEXT)) {
     if (!settings.includeQuote && isQuoted(el, article)) continue;
     const rule = xwfMatch(textOf(el), settings.rules, context);
@@ -106,8 +114,10 @@ function scan() {
 }
 
 function labelOf({ reason, continuation }) {
-  const { rule, lang, media, quote } = reason;
-  const what = lang
+  const { rule, lang, media, longThread, quote } = reason;
+  const what = longThread
+    ? `長文の連投（全角${Math.floor(longThread / 2)}字相当）`
+    : lang
     ? `${quote ? "引用元が" : ""}日本語以外（${lang}）`
     : media
     ? `${quote ? "引用元の" : ""}添付${media}枚`
@@ -163,7 +173,7 @@ new MutationObserver(schedule).observe(document.documentElement, {
   subtree: true,
   characterData: true,
   attributes: true,
-  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "aria-selected"],
+  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "aria-selected"],
 });
 
 chrome.storage.sync.get(DEFAULTS).then((s) => {

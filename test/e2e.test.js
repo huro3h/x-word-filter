@@ -40,6 +40,7 @@ const settle = (page) => page.waitForTimeout(300);
       ],
     });
     await settle(page);
+    let st;
     assert.deepEqual(await state(page), {
       prefix: "hidden",
       prefixMiddle: "shown",
@@ -58,11 +59,32 @@ const settle = (page) => page.waitForTimeout(300);
       manyMedia: "shown",
       fewMedia: "shown",
       quoteManyMedia: "shown",
+      longRoot: "shown",
+      longCont: "shown",
+      urlRoot: "shown",
+      urlCont: "shown",
+      noteRoot: "shown",
+      noteCont: "shown",
+      longSolo: "shown",
     });
+
+    await set({ hideLongThread: true, longThreadMin: 130 });
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual(
+      [st.longRoot, st.longCont, st.urlRoot, st.urlCont, st.noteRoot, st.noteCont, st.longSolo, st.threadRoot, st.plain],
+      ["hidden", "hidden", "hidden", "hidden", "shown", "shown", "shown", "hidden", "shown"],
+    );
+    await set({ longThreadMin: 136 });
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.longRoot, st.urlRoot], ["shown", "shown"]);
+    await set({ hideLongThread: false, longThreadMin: 130 });
+    await settle(page);
 
     await set({ hideManyMedia: true, mediaLimit: 5 });
     await settle(page);
-    let st = await state(page);
+    st = await state(page);
     assert.deepEqual([st.manyMedia, st.fewMedia, st.quoteManyMedia], ["hidden", "shown", "hidden"]);
     await set({ mediaLimit: 10 });
     await settle(page);

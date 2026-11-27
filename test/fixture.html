@@ -115,6 +115,48 @@
       <div data-testid="tweetText"><span>👍</span></div>
     </article>
   </div>
+  <div data-testid="cellInnerDiv" id="longRoot">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/long/status/201"><time>1h</time></a>
+      <div data-testid="tweetText"><span>長い本文</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="longCont">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/long/status/202"><time>1h</time></a>
+      <div data-testid="tweetText"><span>長い本文</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="urlRoot">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/long2/status/203"><time>1h</time></a>
+      <div data-testid="tweetText"><span>長い本文</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="urlCont">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/long2/status/204"><time>1h</time></a>
+      <div data-testid="tweetText"><span>長い本文</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="noteRoot">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/long3/status/205"><time>1h</time></a>
+      <div data-testid="tweetText"><span>長い本文</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="noteCont">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/long3/status/206"><time>1h</time></a>
+      <div data-testid="tweetText"><span>長い本文</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="longSolo">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/long4/status/207"><time>1h</time></a>
+      <div data-testid="tweetText"><span>長い本文</span></div>
+    </article>
+  </div>
 </div>
 </div>
 <script>
@@ -130,6 +172,16 @@
   attach("fewMedia", { id_str: "110", user: { id_str: "u5" }, lang: "ja", extended_entities: photos(2) });
   attach("quoteManyMedia", { id_str: "111", user: { id_str: "u5" }, lang: "ja", quoted_status: { id_str: "112", lang: "ja", extended_entities: photos(6) } });
   attach("neutralLang", { id_str: "106", user: { id_str: "u3" }, lang: "und" });
+  // 長文の連投: X の数え方で 日本語1字=2、URL=23
+  const ja = (n) => "あ".repeat(n);
+  const self = (id, parent, user) => ({ id_str: id, user: { id_str: user }, in_reply_to_status_id_str: parent, in_reply_to_user_id_str: user, full_text: "続き" });
+  attach("longRoot", { id_str: "201", user: { id_str: "u6" }, full_text: ja(135), display_text_range: [0, 135] });
+  attach("longCont", self("202", "201", "u6"));
+  attach("urlRoot", { id_str: "203", user: { id_str: "u7" }, full_text: ja(120) + " https://t.co/abc", entities: { urls: [{ url: "https://t.co/abc" }] } });
+  attach("urlCont", self("204", "203", "u7"));
+  attach("noteRoot", { id_str: "205", user: { id_str: "u8" }, full_text: ja(138), note_tweet: { note_tweet_results: {} } });
+  attach("noteCont", self("206", "205", "u8"));
+  attach("longSolo", { id_str: "207", user: { id_str: "u9" }, full_text: ja(140) });
 </script>
 </body>
 </html>

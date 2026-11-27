@@ -45,6 +45,13 @@
       <span class="slider"></span>
     </label>
   </div>
+  <div class="opt">
+    <span class="label">連投の起点で、本文が全角 <input id="long-thread-min" class="count" type="number" min="1" max="140" step="1" aria-label="文字数"> 字以上の投稿を隠す</span>
+    <label class="switch small">
+      <input id="hide-long-thread" type="checkbox" aria-label="長文の連投を隠す">
+      <span class="slider"></span>
+    </label>
+  </div>
   <form id="add">
     <input id="pattern" type="text" placeholder="キーワード" autocomplete="off" autofocus>
     <select id="mode" aria-label="一致方法">
@@ -63,7 +70,7 @@
   </label>
   <p class="error" id="error" hidden></p>
   <ul id="list"></ul>
-  <p class="hint">前方・後方一致はポスト本文全体の先頭・末尾で判定します。全角/半角と大文字/小文字は区別しません。「連投の起点」は、本人の続きのリプライが同じ画面に表示されているポストです。起点を隠すと、続きもまとめて隠します。</p>
+  <p class="hint">前方・後方一致はポスト本文全体の先頭・末尾で判定します。全角/半角と大文字/小文字は区別しません。「連投の起点」は、本人の続きのリプライが同じ画面に表示されているポストです。起点を隠すと、続きもまとめて隠します。文字数は X と同じく、英数字を全角の半分として数えます。</p>
   <script src="matcher.js"></script>
   <script src="popup.js"></script>
 </body>
