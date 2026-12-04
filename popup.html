@@ -12,6 +12,8 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
   </header>
+  <main>
+  <section class="settings">
   <label class="opt">
     <span class="label master">フィルターを有効にする</span>
     <span class="switch">
@@ -19,13 +21,15 @@
       <span class="slider"></span>
     </span>
   </label>
-  <label class="opt">
+  <div class="opt marker">
     <span class="label">隠した位置に目印を出す（クリックで表示）</span>
-    <span class="switch small">
-      <input id="show-marker" type="checkbox">
-      <span class="slider"></span>
+    <span class="feeds">
+      <label><input id="marker-for-you" type="checkbox">おすすめ</label>
+      <label><input id="marker-following" type="checkbox">フォロー中</label>
+      <label><input id="marker-list" type="checkbox">リスト</label>
+      <label><input id="show-marker" type="checkbox">その他</label>
     </span>
-  </label>
+  </div>
   <label class="opt">
     <span class="label">引用元の本文も判定する</span>
     <span class="switch small">
@@ -41,7 +45,7 @@
     </span>
   </label>
   <label class="opt">
-    <span class="label">おすすめ欄で青バッジのアカウントの投稿を隠す（そこから開いたポストのリプライも含む）</span>
+    <span class="label">おすすめ欄で青バッジのアカウントの投稿を隠す（フォロー中は除く。そこから開いたポストのリプライも含む）</span>
     <span class="switch small">
       <input id="hide-blue" type="checkbox">
       <span class="slider"></span>
@@ -75,6 +79,8 @@
       <span class="slider"></span>
     </label>
   </div>
+  </section>
+  <section class="keywords">
   <form id="add">
     <input id="pattern" type="text" placeholder="キーワード" autocomplete="off" autofocus>
     <select id="mode" aria-label="一致方法">
@@ -94,6 +100,8 @@
   <p class="error" id="error" hidden></p>
   <ul id="list"></ul>
   <p class="hint">前方・後方一致はポスト本文全体の先頭・末尾で判定します。全角/半角と大文字/小文字は区別しません。「連投の起点」は、本人の続きのリプライが同じ画面に表示されているポストです。起点を隠すと、続きもまとめて隠します。文字数は X と同じく、英数字を全角の半分として数えます。</p>
+  </section>
+  </main>
   <script src="matcher.js"></script>
   <script src="popup.js"></script>
 </body>

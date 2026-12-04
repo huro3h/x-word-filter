@@ -27,7 +27,7 @@
 }
 
 body {
-  width: 340px;
+  width: 700px;
   margin: 0;
   padding: 14px 16px 12px;
   font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
@@ -357,7 +357,7 @@ li.invalid .pattern {
 }
 
 input.count {
-  width: 44px;
+  width: 52px;
   height: 22px;
   margin: 0 2px;
   padding: 0 4px;
@@ -406,4 +406,46 @@ div.opt {
 
 .gear-btn svg {
   display: block;
+}
+
+.opt.marker {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.feeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.feeds label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.feeds input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+main {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.keywords form {
+  margin-top: 8px;
+}
+
+.keywords #list {
+  max-height: 380px;
+  overflow-y: auto;
 }

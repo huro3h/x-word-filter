@@ -18,6 +18,9 @@
     hideGifOnly: false,
     hideBlueOnForYou: false,
     maskReplyText: false,
+    markerForYou: null,
+    markerFollowing: null,
+    markerList: null,
   };
   const MODES = ["prefix", "contains", "suffix", "regex"];
   const canPickFolder = typeof window.showDirectoryPicker === "function";
@@ -180,7 +183,9 @@
     const next = {};
     for (const [key, fallback] of Object.entries(SYNC_DEFAULTS)) {
       if (key === "rules" || !Object.hasOwn(settings, key)) continue;
-      if (typeof settings[key] === typeof fallback) next[key] = settings[key];
+      if (typeof settings[key] === typeof fallback || (fallback === null && typeof settings[key] === "boolean")) {
+        next[key] = settings[key];
+      }
     }
     if (typeof next.mediaLimit === "number") {
       next.mediaLimit = Math.min(20, Math.max(1, Math.round(next.mediaLimit) || 5));

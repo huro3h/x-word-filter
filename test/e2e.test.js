@@ -61,6 +61,7 @@ const settle = (page) => page.waitForTimeout(300);
       gifText: "shown",
       blue: "shown",
       gold: "shown",
+      blueFollowed: "shown",
       replyOther: "shown",
       replyFocal: "shown",
       manyMedia: "shown",
@@ -92,7 +93,7 @@ const settle = (page) => page.waitForTimeout(300);
     await set({ hideBlueOnForYou: true });
     await settle(page);
     st = await state(page);
-    assert.deepEqual([st.blue, st.gold, st.plain, st.foreign], ["hidden", "shown", "shown", "shown"]);
+    assert.deepEqual([st.blue, st.gold, st.blueFollowed, st.plain, st.foreign], ["hidden", "shown", "shown", "shown", "shown"]);
     await page.evaluate(() => {
       document.getElementById("tabForYou").setAttribute("aria-selected", "false");
       document.getElementById("tabFollowing").setAttribute("aria-selected", "true");
@@ -232,7 +233,51 @@ const settle = (page) => page.waitForTimeout(300);
     await settle(page);
     assert.equal((await state(page)).quote, "shown");
 
-    await set({ showMarker: true });
+    assert.deepEqual(
+      await popup.evaluate(() => chrome.storage.sync.get(["markerForYou", "markerFollowing", "markerList"])),
+      { markerForYou: false, markerFollowing: false, markerList: false },
+    );
+    await set({ showMarker: true, markerForYou: true, markerFollowing: true, markerList: true });
+    await settle(page);
+    assert.equal((await state(page)).contains, "collapsed");
+    await set({ markerForYou: false });
+    await settle(page);
+    assert.equal((await state(page)).contains, "hidden");
+    await page.evaluate(() => {
+      document.getElementById("tabForYou").setAttribute("aria-selected", "false");
+      document.getElementById("tabFollowing").setAttribute("aria-selected", "true");
+    });
+    await settle(page);
+    assert.equal((await state(page)).contains, "collapsed");
+    await set({ markerFollowing: false });
+    await settle(page);
+    assert.equal((await state(page)).contains, "hidden");
+    await page.evaluate(() => document.getElementById("tabList").setAttribute("aria-selected", "true"));
+    await page.evaluate(() => document.getElementById("tabFollowing").setAttribute("aria-selected", "false"));
+    await settle(page);
+    assert.equal((await state(page)).contains, "collapsed");
+    await set({ markerList: false });
+    await settle(page);
+    assert.equal((await state(page)).contains, "hidden");
+    await page.evaluate(() => document.getElementById("tabList").setAttribute("aria-selected", "false"));
+    await page.evaluate(() => document.getElementById("tabForYou").setAttribute("aria-selected", "true"));
+    await go("/i/lists/123");
+    await nudge();
+    await settle(page);
+    assert.equal((await state(page)).contains, "hidden");
+    await set({ markerList: true });
+    await settle(page);
+    assert.equal((await state(page)).contains, "collapsed");
+    await set({ markerList: false });
+    await go("/search");
+    await nudge();
+    await settle(page);
+    assert.equal((await state(page)).contains, "collapsed");
+    await set({ showMarker: false });
+    await settle(page);
+    assert.equal((await state(page)).contains, "hidden");
+    await go("/home");
+    await set({ markerForYou: true, showMarker: true });
     await settle(page);
     assert.equal((await state(page)).contains, "collapsed");
     await page.click("#contains");

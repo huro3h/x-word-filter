@@ -88,7 +88,7 @@
         num(mediaCount(tweet.quoted_status)),
         num(weightedLength(tweet)),
         gifOnly(tweet) ? "1" : null,
-        tweet.user?.is_blue_verified && !tweet.user.verified_type ? "1" : null,
+        tweet.user?.is_blue_verified && !tweet.user.verified_type && !tweet.user.following ? "1" : null,
         replyTo,
       ]);
     }

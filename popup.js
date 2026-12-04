@@ -27,6 +27,17 @@ function bindToggle(id, key, fallback, onChange) {
 
 bindToggle("active", "active", true, (on) => document.body.classList.toggle("inactive", !on));
 bindToggle("show-marker", "showMarker", false);
+
+const MARKER_FEEDS = { "marker-for-you": "markerForYou", "marker-following": "markerFollowing", "marker-list": "markerList" };
+chrome.storage.sync.get({ showMarker: false, markerForYou: null, markerFollowing: null, markerList: null }).then((o) => {
+  const unset = Object.fromEntries(Object.values(MARKER_FEEDS).filter((k) => o[k] === null).map((k) => [k, o.showMarker]));
+  if (Object.keys(unset).length) chrome.storage.sync.set(unset);
+  for (const [id, key] of Object.entries(MARKER_FEEDS)) {
+    const el = document.getElementById(id);
+    el.checked = o[key] ?? o.showMarker;
+    el.addEventListener("change", () => chrome.storage.sync.set({ [key]: el.checked }));
+  }
+});
 bindToggle("include-quote", "includeQuote", true);
 bindToggle("hide-foreign", "hideForeignOnForYou", false);
 bindToggle("hide-many-media", "hideManyMedia", false);

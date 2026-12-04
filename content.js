@@ -17,7 +17,12 @@ const DEFAULTS = {
   hideGifOnly: false,
   hideBlueOnForYou: false,
   maskReplyText: false,
+  markerForYou: null,
+  markerFollowing: null,
+  markerList: null,
 };
+
+const MARKER_KEYS = { forYou: "markerForYou", following: "markerFollowing", list: "markerList" };
 
 let settings = { ...DEFAULTS };
 const revealed = new Set();
@@ -58,6 +63,19 @@ function isForYou() {
   if (location.pathname !== "/home") return false;
   const first = document.querySelector('[data-testid="primaryColumn"] [role="tablist"] [role="tab"]');
   return first?.getAttribute("aria-selected") === "true";
+}
+
+function feedOf() {
+  if (/^\/i\/lists\/\d+/.test(location.pathname)) return "list";
+  if (location.pathname !== "/home") return null;
+  const tabs = [...document.querySelectorAll('[data-testid="primaryColumn"] [role="tablist"] [role="tab"]')];
+  const i = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+  return i === 0 ? "forYou" : i === 1 ? "following" : i > 1 ? "list" : null;
+}
+
+function markerOn() {
+  const key = MARKER_KEYS[feedOf()];
+  return Boolean(key ? settings[key] ?? settings.showMarker : settings.showMarker);
 }
 
 const statusIdOfPath = (path) => path.match(/\/status\/(\d+)/)?.[1] || null;
@@ -155,7 +173,8 @@ function scan() {
   for (const cell of marked.keys()) {
     if (!next.has(cell)) unmark(cell);
   }
-  for (const [cell, info] of next) mark(cell, info);
+  const showMarker = markerOn();
+  for (const [cell, info] of next) mark(cell, info, showMarker);
   marked = next;
   for (const el of masked.keys()) {
     if (!nextMasked.has(el)) unmask(el);
@@ -192,8 +211,8 @@ function labelOf({ reason, continuation }) {
     : `${what}で非表示 — クリックで表示`;
 }
 
-function mark(cell, info) {
-  if (settings.showMarker) {
+function mark(cell, info, showMarker) {
+  if (showMarker) {
     cell.removeAttribute("data-xwf-hidden");
     cell.setAttribute("data-xwf-collapsed", "");
     cell.setAttribute("data-xwf-label", labelOf(info));
