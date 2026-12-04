@@ -129,6 +129,13 @@ function judge(article, forYou) {
   return null;
 }
 
+function currentUser() {
+  const avatar = document.querySelector('[data-testid="SideNav_AccountSwitcher_Button"] [data-testid^="UserAvatar-Container-"]');
+  if (avatar) return avatar.getAttribute("data-testid").slice("UserAvatar-Container-".length).toLowerCase();
+  const profile = document.querySelector('a[data-testid="AppTabBar_Profile_Link"]');
+  return profile ? profile.getAttribute("href").slice(1).toLowerCase() : null;
+}
+
 function replyTextOf(article) {
   if (article.getAttribute("tabindex") === "-1") return null;
   for (const el of article.querySelectorAll(TEXT)) {
@@ -145,6 +152,7 @@ function scan() {
   const inForYou = fromForYou();
   const onForYou = inForYou && location.pathname === "/home";
   const onReplies = inForYou && !onForYou ? document.querySelector(`${ARTICLE}[tabindex="-1"]`) : null;
+  const me = settings.maskReplyText ? currentUser() : null;
   if (settings.active) {
     for (const article of document.querySelectorAll(ARTICLE)) {
       const cell = article.closest(CELL);
@@ -166,6 +174,7 @@ function scan() {
       }
       const replyTo = settings.maskReplyText && article.getAttribute("data-xwf-reply-to");
       if (!replyTo || (id && revealedText.has(id))) continue;
+      if (me && [replyTo, article.getAttribute("data-xwf-author")].some((h) => h?.toLowerCase() === me)) continue;
       const textEl = replyTextOf(article);
       if (textEl) nextMasked.set(textEl, { replyTo, id });
     }
@@ -267,7 +276,7 @@ new MutationObserver(schedule).observe(document.documentElement, {
   subtree: true,
   characterData: true,
   attributes: true,
-  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "data-xwf-gif-only", "data-xwf-blue", "data-xwf-reply-to", "aria-selected"],
+  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "data-xwf-gif-only", "data-xwf-blue", "data-xwf-reply-to", "data-xwf-author", "aria-selected"],
 });
 
 chrome.storage.sync.get(DEFAULTS).then((s) => {

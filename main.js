@@ -71,6 +71,7 @@
         setAttr(article, "data-xwf-gif-only", null);
         setAttr(article, "data-xwf-blue", null);
         setAttr(article, "data-xwf-reply-to", null);
+        setAttr(article, "data-xwf-author", null);
         continue;
       }
       const user = tweet.user?.id_str || tweet.user_id_str || null;
@@ -90,9 +91,11 @@
         gifOnly(tweet) ? "1" : null,
         tweet.user?.is_blue_verified && !tweet.user.verified_type && !tweet.user.following ? "1" : null,
         replyTo,
+        replyTo ? tweet.user?.screen_name || null : null,
       ]);
     }
-    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len, gif, blue, replyTo] of found) {
+    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len, gif, blue, replyTo, author] of found) {
+      setAttr(article, "data-xwf-author", author);
       setAttr(article, "data-xwf-reply-to", replyTo);
       setAttr(article, "data-xwf-blue", blue);
       setAttr(article, "data-xwf-len", len);

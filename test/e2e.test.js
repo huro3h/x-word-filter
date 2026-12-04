@@ -63,6 +63,8 @@ const settle = (page) => page.waitForTimeout(300);
       gold: "shown",
       blueFollowed: "shown",
       replyOther: "shown",
+      replyToMe: "shown",
+      replyFromMe: "shown",
       replyFocal: "shown",
       manyMedia: "shown",
       fewMedia: "shown",

@@ -2,6 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><title>fixture</title></head>
 <body>
+<nav><div data-testid="SideNav_AccountSwitcher_Button"><div data-testid="UserAvatar-Container-me_example"></div></div></nav>
 <div data-testid="primaryColumn">
 <div role="tablist">
   <div role="tab" id="tabForYou" aria-selected="true">おすすめ</div>
@@ -157,6 +158,18 @@
       <div role="link"><div data-testid="tweetText"><span>引用元</span></div></div>
     </article>
   </div>
+  <div data-testid="cellInnerDiv" id="replyToMe">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/replier/status/503"><time>1h</time></a>
+      <div data-testid="tweetText"><span>自分宛てのリプライ</span></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="replyFromMe">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/Me_Example/status/505"><time>1h</time></a>
+      <div data-testid="tweetText"><span>自分が書いたリプライ</span></div>
+    </article>
+  </div>
   <div data-testid="cellInnerDiv" id="replyFocal">
     <article data-testid="tweet" tabindex="-1">
       <a href="/replier/status/502"><time>1h</time></a>
@@ -228,6 +241,8 @@
   attach("gifReply", { id_str: "302", user: { id_str: "u9" }, lang: "zxx", in_reply_to_status_id_str: "1", in_reply_to_user_id_str: "u0", full_text: "@someone https://t.co/gif", display_text_range: [9, 9], extended_entities: gif });
   attach("gifText", { id_str: "303", user: { id_str: "u9" }, lang: "ja", full_text: "これ見て https://t.co/gif", display_text_range: [0, 4], extended_entities: gif });
   attach("replyOther", { id_str: "501", user: { id_str: "u12" }, lang: "ja", in_reply_to_status_id_str: "500", in_reply_to_user_id_str: "u13", in_reply_to_screen_name: "example_user" });
+  attach("replyToMe", { id_str: "503", user: { id_str: "u12" }, lang: "ja", in_reply_to_status_id_str: "504", in_reply_to_user_id_str: "u15", in_reply_to_screen_name: "Me_Example" });
+  attach("replyFromMe", { id_str: "505", user: { id_str: "u15", screen_name: "Me_Example" }, lang: "ja", in_reply_to_status_id_str: "503", in_reply_to_user_id_str: "u12", in_reply_to_screen_name: "replier" });
   attach("replyFocal", { id_str: "502", user: { id_str: "u12" }, lang: "ja", in_reply_to_status_id_str: "500", in_reply_to_user_id_str: "u13", in_reply_to_screen_name: "example_user" });
   // 長文の連投: X の数え方で 日本語1字=2、URL=23
   const ja = (n) => "あ".repeat(n);
