@@ -70,12 +70,14 @@
         setAttr(article, "data-xwf-len", null);
         setAttr(article, "data-xwf-gif-only", null);
         setAttr(article, "data-xwf-blue", null);
+        setAttr(article, "data-xwf-reply-to", null);
         continue;
       }
       const user = tweet.user?.id_str || tweet.user_id_str || null;
       const parent = tweet.in_reply_to_status_id_str || null;
       const selfParent = parent && user && tweet.in_reply_to_user_id_str === user ? parent : null;
       if (selfParent) selfReplied.add(selfParent);
+      const replyTo = parent && !selfParent && tweet.in_reply_to_user_id_str !== user ? tweet.in_reply_to_screen_name || null : null;
       found.push([
         article,
         tweet.id_str,
@@ -87,9 +89,11 @@
         num(weightedLength(tweet)),
         gifOnly(tweet) ? "1" : null,
         tweet.user?.is_blue_verified && !tweet.user.verified_type ? "1" : null,
+        replyTo,
       ]);
     }
-    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len, gif, blue] of found) {
+    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len, gif, blue, replyTo] of found) {
+      setAttr(article, "data-xwf-reply-to", replyTo);
       setAttr(article, "data-xwf-blue", blue);
       setAttr(article, "data-xwf-len", len);
       setAttr(article, "data-xwf-gif-only", gif);

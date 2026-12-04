@@ -61,6 +61,8 @@ const settle = (page) => page.waitForTimeout(300);
       gifText: "shown",
       blue: "shown",
       gold: "shown",
+      replyOther: "shown",
+      replyFocal: "shown",
       manyMedia: "shown",
       fewMedia: "shown",
       quoteManyMedia: "shown",
@@ -113,6 +115,27 @@ const settle = (page) => page.waitForTimeout(300);
     await set({ hideBlueOnForYou: false });
     await settle(page);
     assert.equal((await state(page)).blue, "shown");
+
+    const maskedTexts = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("[data-xwf-masked]")].map((el) => [
+          el.closest('[data-testid="cellInnerDiv"]').id,
+          el.getAttribute("data-xwf-masked"),
+          Boolean(el.closest('div[role="link"]')),
+        ]),
+      );
+    assert.deepEqual(await maskedTexts(), []);
+    await set({ maskReplyText: true });
+    await settle(page);
+    assert.deepEqual(await maskedTexts(), [["replyOther", "[@example_user へのリプライです]", false]]);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#replyOther [data-xwf-masked] span")).display), "none");
+    st = await state(page);
+    assert.deepEqual([st.replyOther, st.threadRoot, st.threadCont, st.plain], ["shown", "hidden", "hidden", "shown"]);
+    await page.click("#replyOther [data-xwf-masked]");
+    await settle(page);
+    assert.deepEqual(await maskedTexts(), []);
+    await set({ maskReplyText: false });
+    await settle(page);
 
     await set({ hideGifOnly: true });
     await settle(page);

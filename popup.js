@@ -33,6 +33,7 @@ bindToggle("hide-many-media", "hideManyMedia", false);
 bindToggle("hide-long-thread", "hideLongThread", false);
 bindToggle("hide-gif-only", "hideGifOnly", false);
 bindToggle("hide-blue", "hideBlueOnForYou", false);
+bindToggle("mask-reply-text", "maskReplyText", false);
 
 const mediaLimitInput = document.getElementById("media-limit");
 chrome.storage.sync.get({ mediaLimit: 5 }).then((o) => (mediaLimitInput.value = o.mediaLimit));

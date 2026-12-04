@@ -28,3 +28,23 @@
 [data-xwf-collapsed]:hover::before {
   text-decoration: underline;
 }
+
+[data-xwf-masked] {
+  font-size: 0 !important;
+  cursor: pointer;
+}
+
+[data-xwf-masked] > * {
+  display: none !important;
+}
+
+[data-xwf-masked]::before {
+  content: attr(data-xwf-masked);
+  font-size: 15px;
+  line-height: 20px;
+  color: rgb(113, 118, 123);
+}
+
+[data-xwf-masked]:hover::before {
+  text-decoration: underline;
+}

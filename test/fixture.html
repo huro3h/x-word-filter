@@ -143,6 +143,19 @@
       <div data-testid="tweetText"><span>バッジ付きのポスト</span></div>
     </article>
   </div>
+  <div data-testid="cellInnerDiv" id="replyOther">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/replier/status/501"><time>1h</time></a>
+      <div data-testid="tweetText"><span>それはそう</span></div>
+      <div role="link"><div data-testid="tweetText"><span>引用元</span></div></div>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="replyFocal">
+    <article data-testid="tweet" tabindex="-1">
+      <a href="/replier/status/502"><time>1h</time></a>
+      <div data-testid="tweetText"><span>開いているリプライ</span></div>
+    </article>
+  </div>
   <div data-testid="cellInnerDiv" id="longRoot">
     <article data-testid="tweet" tabindex="0">
       <a href="/long/status/201"><time>1h</time></a>
@@ -206,6 +219,8 @@
   attach("gifOnly", { id_str: "301", user: { id_str: "u9" }, lang: "zxx", full_text: "https://t.co/gif", display_text_range: [0, 0], extended_entities: gif });
   attach("gifReply", { id_str: "302", user: { id_str: "u9" }, lang: "zxx", in_reply_to_status_id_str: "1", in_reply_to_user_id_str: "u0", full_text: "@someone https://t.co/gif", display_text_range: [9, 9], extended_entities: gif });
   attach("gifText", { id_str: "303", user: { id_str: "u9" }, lang: "ja", full_text: "これ見て https://t.co/gif", display_text_range: [0, 4], extended_entities: gif });
+  attach("replyOther", { id_str: "501", user: { id_str: "u12" }, lang: "ja", in_reply_to_status_id_str: "500", in_reply_to_user_id_str: "u13", in_reply_to_screen_name: "example_user" });
+  attach("replyFocal", { id_str: "502", user: { id_str: "u12" }, lang: "ja", in_reply_to_status_id_str: "500", in_reply_to_user_id_str: "u13", in_reply_to_screen_name: "example_user" });
   // 長文の連投: X の数え方で 日本語1字=2、URL=23
   const ja = (n) => "あ".repeat(n);
   const self = (id, parent, user) => ({ id_str: id, user: { id_str: user }, in_reply_to_status_id_str: parent, in_reply_to_user_id_str: user, full_text: "続き" });

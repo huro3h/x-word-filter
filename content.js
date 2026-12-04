@@ -16,11 +16,14 @@ const DEFAULTS = {
   longThreadMin: 130,
   hideGifOnly: false,
   hideBlueOnForYou: false,
+  maskReplyText: false,
 };
 
 let settings = { ...DEFAULTS };
 const revealed = new Set();
 let marked = new Map();
+const revealedText = new Set();
+let masked = new Map();
 const forYouStatuses = new Set();
 let lastPath = null;
 let lastFromForYou = false;
@@ -108,9 +111,18 @@ function judge(article, forYou) {
   return null;
 }
 
+function replyTextOf(article) {
+  if (article.getAttribute("tabindex") === "-1") return null;
+  for (const el of article.querySelectorAll(TEXT)) {
+    if (!isQuoted(el, article)) return el;
+  }
+  return null;
+}
+
 function scan() {
   scheduled = false;
   const next = new Map();
+  const nextMasked = new Map();
   const hiddenIds = new Map();
   const inForYou = fromForYou();
   const onForYou = inForYou && location.pathname === "/home";
@@ -129,9 +141,15 @@ function scan() {
         const reason = judge(article, forYouTarget(article, onForYou, onReplies));
         if (reason) info = { reason, id, continuation: false };
       }
-      if (!info) continue;
-      if (id) hiddenIds.set(id, info.reason);
-      next.set(cell, info);
+      if (info) {
+        if (id) hiddenIds.set(id, info.reason);
+        next.set(cell, info);
+        continue;
+      }
+      const replyTo = settings.maskReplyText && article.getAttribute("data-xwf-reply-to");
+      if (!replyTo || (id && revealedText.has(id))) continue;
+      const textEl = replyTextOf(article);
+      if (textEl) nextMasked.set(textEl, { replyTo, id });
     }
   }
   for (const cell of marked.keys()) {
@@ -139,6 +157,21 @@ function scan() {
   }
   for (const [cell, info] of next) mark(cell, info);
   marked = next;
+  for (const el of masked.keys()) {
+    if (!nextMasked.has(el)) unmask(el);
+  }
+  for (const [el, { replyTo, id }] of nextMasked) {
+    const label = `[@${replyTo} へのリプライです]`;
+    if (el.getAttribute("data-xwf-masked") !== label) el.setAttribute("data-xwf-masked", label);
+    if (id) el.setAttribute("data-xwf-id", id);
+    else el.removeAttribute("data-xwf-id");
+  }
+  masked = nextMasked;
+}
+
+function unmask(el) {
+  el.removeAttribute("data-xwf-masked");
+  el.removeAttribute("data-xwf-id");
 }
 
 function labelOf({ reason, continuation }) {
@@ -188,6 +221,16 @@ function schedule() {
 document.addEventListener(
   "click",
   (e) => {
+    const text = e.target instanceof Element && e.target.closest("[data-xwf-masked]");
+    if (text) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = text.getAttribute("data-xwf-id");
+      if (id) revealedText.add(id);
+      unmask(text);
+      masked.delete(text);
+      return;
+    }
     const cell = e.target instanceof Element && e.target.closest("[data-xwf-collapsed]");
     if (!cell) return;
     e.preventDefault();
@@ -205,7 +248,7 @@ new MutationObserver(schedule).observe(document.documentElement, {
   subtree: true,
   characterData: true,
   attributes: true,
-  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "data-xwf-gif-only", "data-xwf-blue", "aria-selected"],
+  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "data-xwf-gif-only", "data-xwf-blue", "data-xwf-reply-to", "aria-selected"],
 });
 
 chrome.storage.sync.get(DEFAULTS).then((s) => {
