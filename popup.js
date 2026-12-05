@@ -163,7 +163,19 @@ form.addEventListener("submit", (e) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && changes.rules) render();
+  if (area !== "sync") return;
+  if (changes.rules) render();
+  if (changes.active) {
+    document.getElementById("active").checked = changes.active.newValue;
+    document.body.classList.toggle("inactive", !changes.active.newValue);
+  }
+});
+
+chrome.commands.getAll().then((commands) => {
+  const key = commands.find((c) => c.name === "toggle-active")?.shortcut;
+  const el = document.getElementById("shortcut");
+  el.textContent = key || "";
+  el.hidden = !key;
 });
 
 render();

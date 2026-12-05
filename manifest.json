@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X Word Filter",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "x.com のポストを本文で判定し、登録した語に前方・部分・後方一致したものを非表示にします。",
   "permissions": [
     "storage"
@@ -20,6 +20,14 @@
       "32": "icons/icon32.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "toggle-active": {
+      "description": "フィルターの有効/無効を切り替え"
     }
   },
   "options_ui": {
