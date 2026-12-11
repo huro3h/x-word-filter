@@ -133,6 +133,17 @@
       <div data-testid="tweetText"><span>これ見て</span></div>
     </article>
   </div>
+  <div data-testid="cellInnerDiv" id="space">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/host/status/601"><time>1h</time></a>
+    </article>
+  </div>
+  <div data-testid="cellInnerDiv" id="quoteSpace">
+    <article data-testid="tweet" tabindex="0">
+      <a href="/someone/status/602"><time>1h</time></a>
+      <div data-testid="tweetText"><span>聞いてる</span></div>
+    </article>
+  </div>
   <div data-testid="cellInnerDiv" id="blue">
     <article data-testid="tweet" tabindex="0">
       <a href="/badge/status/401"><time>1h</time></a>
@@ -240,6 +251,9 @@
   attach("gifOnly", { id_str: "301", user: { id_str: "u9" }, lang: "zxx", full_text: "https://t.co/gif", display_text_range: [0, 0], extended_entities: gif });
   attach("gifReply", { id_str: "302", user: { id_str: "u9" }, lang: "zxx", in_reply_to_status_id_str: "1", in_reply_to_user_id_str: "u0", full_text: "@someone https://t.co/gif", display_text_range: [9, 9], extended_entities: gif });
   attach("gifText", { id_str: "303", user: { id_str: "u9" }, lang: "ja", full_text: "これ見て https://t.co/gif", display_text_range: [0, 4], extended_entities: gif });
+  const spaceCard = { name: "0000:audiospace", url: "https://t.co/space" };
+  attach("space", { id_str: "601", user: { id_str: "u16" }, lang: "zxx", full_text: "https://t.co/space", card: spaceCard });
+  attach("quoteSpace", { id_str: "602", user: { id_str: "u17" }, lang: "ja", quoted_status: { id_str: "603", card: spaceCard } });
   attach("replyOther", { id_str: "501", user: { id_str: "u12" }, lang: "ja", in_reply_to_status_id_str: "500", in_reply_to_user_id_str: "u13", in_reply_to_screen_name: "example_user" });
   attach("replyToMe", { id_str: "503", user: { id_str: "u12" }, lang: "ja", in_reply_to_status_id_str: "504", in_reply_to_user_id_str: "u15", in_reply_to_screen_name: "Me_Example" });
   attach("replyFromMe", { id_str: "505", user: { id_str: "u15", screen_name: "Me_Example" }, lang: "ja", in_reply_to_status_id_str: "503", in_reply_to_user_id_str: "u12", in_reply_to_screen_name: "replier" });

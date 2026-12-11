@@ -14,6 +14,7 @@
 
   const mediaCount = (tweet) => (tweet?.extended_entities?.media || tweet?.entities?.media || []).length;
   const num = (n) => (n > 0 ? String(n) : null);
+  const isSpace = (tweet) => /:audiospace$/.test(tweet?.card?.legacy?.name || tweet?.card?.name || "");
 
   function gifOnly(tweet) {
     const media = tweet.extended_entities?.media || tweet.entities?.media || [];
@@ -69,6 +70,8 @@
         setAttr(article, "data-xwf-quote-media", null);
         setAttr(article, "data-xwf-len", null);
         setAttr(article, "data-xwf-gif-only", null);
+        setAttr(article, "data-xwf-space", null);
+        setAttr(article, "data-xwf-quote-space", null);
         setAttr(article, "data-xwf-blue", null);
         setAttr(article, "data-xwf-reply-to", null);
         setAttr(article, "data-xwf-author", null);
@@ -89,17 +92,21 @@
         num(mediaCount(tweet.quoted_status)),
         num(weightedLength(tweet)),
         gifOnly(tweet) ? "1" : null,
+        isSpace(tweet) ? "1" : null,
+        isSpace(tweet.quoted_status) ? "1" : null,
         tweet.user?.is_blue_verified && !tweet.user.verified_type && !tweet.user.following ? "1" : null,
         replyTo,
         replyTo ? tweet.user?.screen_name || null : null,
       ]);
     }
-    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len, gif, blue, replyTo, author] of found) {
+    for (const [article, id, selfParent, lang, quoteLang, media, quoteMedia, len, gif, space, quoteSpace, blue, replyTo, author] of found) {
       setAttr(article, "data-xwf-author", author);
       setAttr(article, "data-xwf-reply-to", replyTo);
       setAttr(article, "data-xwf-blue", blue);
       setAttr(article, "data-xwf-len", len);
       setAttr(article, "data-xwf-gif-only", gif);
+      setAttr(article, "data-xwf-space", space);
+      setAttr(article, "data-xwf-quote-space", quoteSpace);
       setAttr(article, "data-xwf-media", media);
       setAttr(article, "data-xwf-quote-media", quoteMedia);
       setAttr(article, "data-xwf-lang", lang);

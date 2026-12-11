@@ -15,6 +15,7 @@ const DEFAULTS = {
   hideLongThread: false,
   longThreadMin: 130,
   hideGifOnly: false,
+  hideSpace: false,
   hideBlueOnForYou: false,
   maskReplyText: false,
   markerForYou: null,
@@ -114,6 +115,10 @@ function judge(article, forYou) {
     if (quoteMedia >= limit) return { media: quoteMedia, quote: true };
   }
   if (settings.hideGifOnly && article.getAttribute("data-xwf-gif-only") === "1") return { gifOnly: true };
+  if (settings.hideSpace) {
+    if (article.getAttribute("data-xwf-space") === "1") return { space: true };
+    if (settings.includeQuote && article.getAttribute("data-xwf-quote-space") === "1") return { space: true, quote: true };
+  }
   const thread = article.getAttribute("data-xwf-thread") === "1";
   if (settings.hideLongThread && thread) {
     const min = Math.max(1, Number(settings.longThreadMin) || DEFAULTS.longThreadMin);
@@ -203,11 +208,13 @@ function unmask(el) {
 }
 
 function labelOf({ reason, continuation }) {
-  const { rule, lang, media, longThread, gifOnly, blue, quote } = reason;
+  const { rule, lang, media, longThread, gifOnly, space, blue, quote } = reason;
   const what = blue
     ? "青バッジのアカウント"
     : gifOnly
     ? "GIFだけの投稿"
+    : space
+    ? `${quote ? "引用元が" : ""}スペース`
     : longThread
     ? `長文の連投（全角${Math.floor(longThread / 2)}字相当）`
     : lang
@@ -276,7 +283,7 @@ new MutationObserver(schedule).observe(document.documentElement, {
   subtree: true,
   characterData: true,
   attributes: true,
-  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "data-xwf-gif-only", "data-xwf-blue", "data-xwf-reply-to", "data-xwf-author", "aria-selected"],
+  attributeFilter: ["data-xwf-tid", "data-xwf-thread", "data-xwf-self-parent", "data-xwf-lang", "data-xwf-quote-lang", "data-xwf-media", "data-xwf-quote-media", "data-xwf-len", "data-xwf-gif-only", "data-xwf-space", "data-xwf-quote-space", "data-xwf-blue", "data-xwf-reply-to", "data-xwf-author", "aria-selected"],
 });
 
 chrome.storage.sync.get(DEFAULTS).then((s) => {

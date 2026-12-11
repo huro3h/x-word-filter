@@ -16,6 +16,7 @@
     hideLongThread: false,
     longThreadMin: 130,
     hideGifOnly: false,
+    hideSpace: false,
     hideBlueOnForYou: false,
     maskReplyText: false,
     markerForYou: null,

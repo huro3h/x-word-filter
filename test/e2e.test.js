@@ -59,6 +59,8 @@ const settle = (page) => page.waitForTimeout(300);
       gifOnly: "shown",
       gifReply: "shown",
       gifText: "shown",
+      space: "shown",
+      quoteSpace: "shown",
       blue: "shown",
       gold: "shown",
       blueFollowed: "shown",
@@ -159,6 +161,23 @@ const settle = (page) => page.waitForTimeout(300);
     });
     await settle(page);
     await set({ hideGifOnly: false });
+    await settle(page);
+
+    await set({ hideSpace: true });
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.space, st.quoteSpace, st.plain], ["hidden", "hidden", "shown"]);
+    await set({ includeQuote: false });
+    await settle(page);
+    st = await state(page);
+    assert.deepEqual([st.space, st.quoteSpace], ["hidden", "shown"]);
+    await set({ includeQuote: true, showMarker: true, markerForYou: true });
+    await settle(page);
+    assert.deepEqual(
+      await page.evaluate(() => ["space", "quoteSpace"].map((id) => document.getElementById(id).getAttribute("data-xwf-label"))),
+      ["スペースで非表示 — クリックで表示", "引用元がスペースで非表示 — クリックで表示"],
+    );
+    await set({ hideSpace: false, showMarker: false, markerForYou: false });
     await settle(page);
 
     await set({ hideManyMedia: true, mediaLimit: 5 });

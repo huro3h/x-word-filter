@@ -43,6 +43,7 @@ bindToggle("hide-foreign", "hideForeignOnForYou", false);
 bindToggle("hide-many-media", "hideManyMedia", false);
 bindToggle("hide-long-thread", "hideLongThread", false);
 bindToggle("hide-gif-only", "hideGifOnly", false);
+bindToggle("hide-space", "hideSpace", false);
 bindToggle("hide-blue", "hideBlueOnForYou", false);
 bindToggle("mask-reply-text", "maskReplyText", false);
 
